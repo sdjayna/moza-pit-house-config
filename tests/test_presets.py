@@ -36,3 +36,18 @@ class PitHousePresetTest(unittest.TestCase):
         for name, value in expected.items():
             with self.subTest(setting=name):
                 self.assertEqual(preset["deviceParams"][name], value)
+
+    def test_lock_to_lock_is_two_and_a_half_turns(self):
+        with ZipFile(PRESET) as archive:
+            preset = json.loads(archive.read("preset.json"))
+        params = preset["deviceParams"]
+        per_side = params["maximumSteeringAngle"]
+        self.assertEqual(per_side * 2, 910)
+        self.assertAlmostEqual(per_side * 2 / 360, 2.53, places=2)
+        self.assertEqual(params["maximumGameSteeringAngle"], per_side)
+
+    def test_association_is_game_wide(self):
+        with ZipFile(PRESET) as archive:
+            preset = json.loads(archive.read("preset.json"))
+        self.assertEqual(preset["games"], {"24": {"cars": []}})
+        self.assertEqual(preset["carModels"], [])
